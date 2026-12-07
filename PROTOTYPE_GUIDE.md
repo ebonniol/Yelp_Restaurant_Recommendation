@@ -120,14 +120,27 @@ supports archival queries from `2019-02-10 21:58:55` through `2022-01-19` only.
 | `models/final.joblib` | `67f73422db2c9ecce24de51c0597f03e9815c352ad3e064df2172b84f996122a` | Five frozen comparison models, their feature orders, and fitted sigmoid calibrators; includes selected `history_xgboost` |
 
 The final bundle contains `original_lr_refit` (78 features), `enhanced_lr`,
-`gbdt`, and `xgboost` (128 each), and `history_xgboost` (54). Only the last is the
-selected prototype default. `baseline.joblib` is needed only for the official LR
-comparison; `final.joblib` is required for the selected prototype.
+`gbdt`, and `xgboost` (128 each), and `history_xgboost` (54). The selected prototype
+uses `history_xgboost` from `final.joblib`. Keep both files in `models/` because
+`src.project verify` checks both, and use `baseline.joblib` for the official LR comparison.
 
-The model files are ignored by Git and there is no public download. The current
-repository contains estimator constructors and frozen recipes but deliberately has
-no training/checkpoint-writing command. Exact reconstruction requires the same
-authorized Yelp release, temporal feature reconstruction, the frozen fit/calibration
+Once the project owner makes the checkpoints available on the private
+`classification-final` branch, check out that branch and run this smoke check
+from the repository root with the environment versions above. Use `python` from
+your activated environment, or substitute its executable path.
+
+```powershell
+python -B -m src.project verify
+python -B -c "import joblib; baseline = joblib.load('models/baseline.joblib'); final = joblib.load('models/final.joblib'); print(len(baseline['feature_columns']), len(final['history_xgboost']['features']))"
+```
+
+The second command prints `78 54`. Both commands work without the raw archive.
+For predictions on prepared features, use `src.models.score(frame, 'official_frozen')`
+or `src.models.score(frame, 'history_xgboost')`. The `src.recommend` command also
+uses the saved checkpoints and reads the authorized local archive to build features.
+
+Historical reconstruction requires the same authorized Yelp release, temporal
+feature reconstruction, the frozen fit/calibration
 windows, exact package versions and seed 242, plus the archived historical fitting
 drivers. Recreating them would be a separately authorized reproduction exercise,
 not part of this handoff. The external backup paths recorded in `MANIFEST.json` and
@@ -227,14 +240,14 @@ alone does not remove this issue.
 
 Therefore:
 
-- Do not commit or publicly share raw files, the local profiles file, tested-output
-  file, candidate pools, executed notebook outputs, or model checkpoints.
+- Keep raw files, the local profiles file, tested output, candidate pools, and
+  executed notebook outputs out of Git and public prototypes.
 - Each teammate should obtain the dataset independently from Yelp and accept the
   applicable terms. That alone should not be treated as permission to transfer the
   derived checkpoints.
-- Before transferring `baseline.joblib` or `final.joblib`, obtain Yelp's written
-  permission or a documented institutional determination that the exact transfer is
-  covered. Yelp lists `dataset@yelp.com` for agreement questions.
+- The project owner approved local preparation of `baseline.joblib` and
+  `final.joblib` for the private course repository. Yelp authorization is separate.
+  Yelp lists `dataset@yelp.com` for agreement questions.
 - Without that clearance, run the prototype/export in the authorized local
   environment and use locally regenerated files only. For UI work outside that
   environment, use clearly fictional synthetic businesses, IDs, coordinates and

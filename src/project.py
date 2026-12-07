@@ -82,10 +82,25 @@ def manifest():
     return json.loads((ROOT/'MANIFEST.json').read_text(encoding='utf-8'))
 
 
+def matches_file_hash(path, expected):
+    if sha256(path) == expected:
+        return True
+    if path.suffix not in {'.py', '.md', '.ipynb'} and path.name not in {'.gitignore', '.gitattributes'}:
+        return False
+    # Git may check out sealed source and documentation with different newlines.
+    content = path.read_bytes()
+    lf = content.replace(b'\r\n', b'\n')
+    crlf = lf.replace(b'\n', b'\r\n')
+    if content not in (lf, crlf):
+        return False
+    alternate = crlf if content == lf else lf
+    return hashlib.sha256(alternate).hexdigest() == expected
+
+
 def verify(backup=False):
     info = manifest()
     for name, digest in info['files'].items():
-        assert sha256(ROOT/name) == digest, name
+        assert matches_file_hash(ROOT/name, digest), name
     for key, source in info['records'].items():
         assert canonical(record(key)) == source['content_sha256'], key
     assert sha256(artifact('final_results/models.joblib')) == load_json('final_results/model_seal.json')['model_sha256']
