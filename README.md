@@ -28,8 +28,8 @@ docs/
 results/
   results.json              Frozen evidence, configuration and feature dictionary
 models/
-  baseline.joblib   Official logistic regression checkpoint (local only)
-  final.joblib      Five finalized comparison classifiers (local only)
+  baseline.joblib   Official logistic regression checkpoint
+  final.joblib      Five finalized comparison classifiers
 notebooks/
   data_preparation.ipynb  Essential teammate preprocessing; used by src/prepare.py
   data_exploration.ipynb  Teammate contribution/reference, with outputs cleared
@@ -48,6 +48,11 @@ repository root so Python can resolve the `src` package.
 
 ## Verification
 
+Once the checkpoints are available on the private `classification-final` branch,
+check out that branch and verify both files from the repository root. Teammates can
+load the saved models directly using the environment and smoke check in the
+[prototype guide](PROTOTYPE_GUIDE.md#checkpoints).
+
 Use the existing environment; no installation or environment changes are required:
 
 ```powershell
@@ -61,8 +66,9 @@ Use the existing environment; no installation or environment changes are require
 Default verification does not load raw data, fit models or replay outcomes. The
 backup check verifies both external inventories and compares all 25 consolidated
 records to their original JSON/CSV payloads. Checkpoints and both notebooks retain
-their pre-consolidation bytes. `MANIFEST.json` hashes the final deliverable files;
-editing those files intentionally requires regenerating their hashes after review.
+their pre-consolidation bytes. `MANIFEST.json` records the deliverable hashes.
+Verification accepts LF and CRLF equivalents for source and documentation and
+checks model checkpoints and saved results byte for byte.
 The manifest's `files` keys use current paths; `layout_reorganization.relocations`
 maps the previous layout to this one. Historical `original_path` and earlier audit
 references remain unchanged because they identify files in the external backups.
@@ -176,9 +182,9 @@ The added `compact_snapshot_20261206T005957Z/repository/` contains every file fr
 before removal. Set `YELP_PROJECT_BACKUP` and, if needed, `YELP_PROJECT_SNAPSHOT` if
 they move. Restore separately; do not upload either backup wholesale.
 
-Raw records and row-level outputs are excluded. Both models remain local and
-ignored pending permission to distribute derived artifacts. Do not execute and
-commit notebook outputs; use the adapter for controlled reproduction. The report
-documents unresolved restricted records already present in published Git history.
-Nothing was staged, committed, pushed or rewritten. Review permissions before any
-public upload; size compliance alone does not confer redistribution permission.
+The two named checkpoint paths have Git exceptions for preparation within the
+private course project. Project-owner approval covers local preparation. The
+[prototype guide](PROTOTYPE_GUIDE.md#redistribution-boundary) describes the scope
+of that approval and the separate Yelp terms. Keep raw records, row-level exports,
+and executed notebook outputs out of Git. The report documents restricted records
+already present in Git history.
