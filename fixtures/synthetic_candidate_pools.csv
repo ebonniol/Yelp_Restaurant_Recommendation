@@ -1,0 +1,25 @@
+profile_label,restaurant_name,business_id,latitude,longitude,categories,price_level,historical_stars,like_probability,distance_km
+synthetic_selective,Synthetic Paper Lantern Cafe,synthetic_01,39.9536,-75.1652,"Restaurants, Cafes",1,3.75,0.53,0.111195080
+synthetic_selective,Synthetic Indigo Noodle Counter,synthetic_02,39.9546,-75.1652,"Restaurants, Noodles",2,4.10,0.72,0.222390160
+synthetic_selective,Synthetic Copper Fig Bakery,synthetic_03,39.9566,-75.1652,"Restaurants, Bakeries",,4.50,0.91,0.444780321
+synthetic_selective,Synthetic Juniper Taco Stand,synthetic_04,39.9596,-75.1652,"Restaurants, Mexican",1,4.65,0.69,0.778365562
+synthetic_selective,Synthetic Moonstone Pizza,synthetic_05,39.9646,-75.1652,"Restaurants, Pizza",2,3.90,0.83,1.334340963
+synthetic_selective,Synthetic Orchard Grill,synthetic_06,39.9706,-75.1652,"Restaurants, American (New)",3,4.80,0.98,2.001511444
+synthetic_selective,Synthetic Amber Dumpling House,synthetic_07,39.9746,-75.1652,"Restaurants, Chinese",2,4.45,0.86,2.446291765
+synthetic_selective,Synthetic Skyline Table,synthetic_08,39.9846,-75.1652,"Restaurants, Seafood",4,4.92,0.95,3.558242567
+synthetic_frequent,Synthetic Paper Lantern Cafe,synthetic_01,39.9536,-75.1652,"Restaurants, Cafes",1,3.75,0.84,0.111195080
+synthetic_frequent,Synthetic Indigo Noodle Counter,synthetic_02,39.9546,-75.1652,"Restaurants, Noodles",2,4.10,0.91,0.222390160
+synthetic_frequent,Synthetic Copper Fig Bakery,synthetic_03,39.9566,-75.1652,"Restaurants, Bakeries",,4.50,0.89,0.444780321
+synthetic_frequent,Synthetic Juniper Taco Stand,synthetic_04,39.9596,-75.1652,"Restaurants, Mexican",1,4.65,0.95,0.778365562
+synthetic_frequent,Synthetic Moonstone Pizza,synthetic_05,39.9646,-75.1652,"Restaurants, Pizza",2,3.90,0.83,1.334340963
+synthetic_frequent,Synthetic Orchard Grill,synthetic_06,39.9706,-75.1652,"Restaurants, American (New)",3,4.80,0.92,2.001511444
+synthetic_frequent,Synthetic Amber Dumpling House,synthetic_07,39.9746,-75.1652,"Restaurants, Chinese",2,4.45,0.94,2.446291765
+synthetic_frequent,Synthetic Skyline Table,synthetic_08,39.9846,-75.1652,"Restaurants, Seafood",4,4.92,0.97,3.558242567
+synthetic_regular,Synthetic Paper Lantern Cafe,synthetic_01,39.9536,-75.1652,"Restaurants, Cafes",1,3.75,0.90,0.111195080
+synthetic_regular,Synthetic Indigo Noodle Counter,synthetic_02,39.9546,-75.1652,"Restaurants, Noodles",2,4.10,0.74,0.222390160
+synthetic_regular,Synthetic Copper Fig Bakery,synthetic_03,39.9566,-75.1652,"Restaurants, Bakeries",,4.50,0.85,0.444780321
+synthetic_regular,Synthetic Juniper Taco Stand,synthetic_04,39.9596,-75.1652,"Restaurants, Mexican",1,4.65,0.71,0.778365562
+synthetic_regular,Synthetic Moonstone Pizza,synthetic_05,39.9646,-75.1652,"Restaurants, Pizza",2,3.90,0.78,1.334340963
+synthetic_regular,Synthetic Orchard Grill,synthetic_06,39.9706,-75.1652,"Restaurants, American (New)",3,4.80,0.75,2.001511444
+synthetic_regular,Synthetic Amber Dumpling House,synthetic_07,39.9746,-75.1652,"Restaurants, Chinese",2,4.45,0.82,2.446291765
+synthetic_regular,Synthetic Skyline Table,synthetic_08,39.9846,-75.1652,"Restaurants, Seafood",4,4.92,0.84,3.558242567

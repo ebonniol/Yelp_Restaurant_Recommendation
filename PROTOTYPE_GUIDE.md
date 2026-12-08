@@ -4,113 +4,82 @@ This guide covers prototype integration only. Model selection, fitting,
 calibration, evaluation, and the protocols in `docs/FROZEN_PROTOCOL.md` remain
 frozen. The separate `Yelp_Restaurant_Recommendation` project is not used.
 
-## Verified local artifacts
+## Dashboard quick start
 
-The selected route is the calibrated 54-feature `history_xgboost` classifier in
-`models/final.joblib`. On 2026-12-07, the repository integrity check, synthetic
-tests, a real `src.recommend` query, and full-pool export were run with:
-
-```text
-Python             3.11.15
-numpy              2.4.6
-pandas             3.0.6
-scipy              1.17.1
-scikit-learn       1.9.1
-xgboost             3.2.0
-joblib              1.6.0
-threadpoolctl       3.5.0
-```
-
-Use exact versions where possible: joblib/pickle compatibility is not guaranteed
-across library versions. No notebook or Jupyter installation is needed for the
-command-line prototype.
-
-The tested real-data example is intentionally local-only because it contains Yelp
-identifiers and business records:
-
-```text
-processed_data/prototype_candidate_pools/TESTED_COMMAND.md
-```
-
-It records a complete `python -m src.recommend` command, an eligible user, the
-fixed `2021-01-01 00:00:00` timestamp, Philadelphia City Hall origin
-`39.9526,-75.1652`, radius/price/penalty settings, and the deterministic Top 5.
-Only the runtime-seconds field varies. Do not copy that file into Git or a public
-prototype without permission.
-
-Three local full pools were also generated at that timestamp and origin:
-
-```text
-processed_data/prototype_profiles.json
-processed_data/prototype_candidate_pools/candidate_pools.csv.gz
-processed_data/prototype_candidate_pools/manifest.json
-```
-
-The profiles are labeled `selective_diner`, `enthusiastic_frequent_diner`, and
-`balanced_regular_diner`. Their pools contain 5,698, 5,551, and 5,683 eligible
-restaurants (16,932 rows total). The compressed CSV has these columns:
+Load [fixtures/synthetic_candidate_pools.csv](fixtures/synthetic_candidate_pools.csv)
+as UTF-8 CSV. It contains 24 fictional rows across three profiles and uses the
+same ten columns as the real export.
 
 ```text
 profile_label, restaurant_name, business_id, latitude, longitude, categories,
 price_level, historical_stars, like_probability, distance_km
 ```
 
-`src.export_prototype_pools` scored the pools through the production inference
-function, called it a second time to require identical probability arrays, wrote
-the CSV, re-read it, and verified candidate identity/order and probabilities to
-`1e-15`. The local manifest includes the file SHA-256, probability ranges,
-profile history summaries, and default Top-5 outputs.
-
-## Portable layout and commands
-
-The recommendation path needs only the business, review, and tip JSONL files from
-the same Yelp Academic Dataset release. User and check-in files are not read.
-
-```text
-INDENG242/
-|-- archive/
-|   |-- Dataset_User_Agreement.pdf
-|   |-- yelp_academic_dataset_business.json
-|   |-- yelp_academic_dataset_review.json
-|   `-- yelp_academic_dataset_tip.json
-`-- Yelp_Classification/
-    |-- models/
-    |   |-- baseline.joblib
-    |   `-- final.joblib
-    |-- notebooks/data_preparation.ipynb
-    |-- results/results.json
-    |-- src/
-    `-- processed_data/                 # ignored; local-only generated files
-```
-
-From the repository root, verify the source/checkpoints and run tests:
+Group by `profile_label` and key each row within that group by `business_id`.
+Use a CSV parser that handles quoted commas in `categories`. Treat a blank
+`price_level` as unknown. The fixture provides invented names, IDs, coordinates,
+ratings, and probabilities, with distances from `39.9526,-75.1652`. It supports
+dashboard ingestion, filtering, and [re-ranking](#selection-and-live-controls)
+on its own. For a loader that expects gzip, run the following from the repository
+root to create an ignored local copy.
 
 ```powershell
-& 'D:/CondaEnvs/image_recognition/python.exe' -B -m src.project verify
-& 'D:/CondaEnvs/image_recognition/python.exe' -B -m unittest discover -s tests -v
+python -B -c "from pathlib import Path; import gzip; p=Path('processed_data/synthetic_candidate_pools.csv.gz'); p.parent.mkdir(exist_ok=True); p.write_bytes(gzip.compress(Path('fixtures/synthetic_candidate_pools.csv').read_bytes(), mtime=0))"
 ```
 
-Regenerate the local pools after creating an equivalent local profiles JSON:
+## Handoff files
+
+All paths are relative to the repository root. The guide, synthetic fixture, and
+[replay helper](src/replay_prototype_handoff.py) can go on `classification-final`.
+
+| Original path | Purpose and usage | Sharing status |
+|---|---|---|
+| `fixtures/synthetic_candidate_pools.csv` | Load directly for dashboard development. | Share with the team |
+| `processed_data/prototype_candidate_pools/TESTED_COMMAND.md` | Open for the exact recommendation CLI and expected Top 5. Replay produces a fresh transcript with a command for your archive path. | Local pending authorization |
+| `processed_data/prototype_profiles.json` | Pass to `src.export_prototype_pools --profiles`. Contains the exact three user IDs, labels, timestamp, and origin. | Local pending authorization |
+| `processed_data/prototype_candidate_pools/candidate_pools.csv.gz` | Load as gzip-compressed UTF-8 CSV for full real-data filtering and re-ranking. | Local pending authorization |
+| `processed_data/prototype_candidate_pools/manifest.json` | Compare SHA-256, counts, model, and settings when checking an export. Optional for both inference and dashboard loading. | Local pending authorization |
+
+## Replay the verified real-data run locally
+
+From a `classification-final` checkout with both checkpoints, run the helper with
+the same Yelp Academic Dataset release and permission to use it. Point `--raw` to
+the extracted directory containing these three files.
+
+- `yelp_academic_dataset_business.json`
+- `yelp_academic_dataset_review.json`
+- `yelp_academic_dataset_tip.json`
+
+The checkout already supplies the exporter, recommendation CLI, root
+`MANIFEST.json`, frozen `results/results.json`, and
+`notebooks/data_preparation.ipynb`. Git must be on `PATH` for checkout verification.
+The notebook is read as JSON by Python. The runtime requires neither Jupyter
+nor precomputed feature files. The checkout and the matching archive contain all
+real-data inputs. The verified environment uses Python 3.11.15,
+numpy 2.4.6, pandas 3.0.6, scipy 1.17.1, scikit-learn 1.9.1, xgboost 3.2.0,
+joblib 1.6.0, and threadpoolctl 3.5.0. Activate that environment and run from the
+repository root, replacing the example archive path with your own.
 
 ```powershell
-& 'D:/CondaEnvs/image_recognition/python.exe' -B -m src.export_prototype_pools `
-  --profiles processed_data/prototype_profiles.json `
-  --raw 'D:/Code - VScode/INDENG242/archive'
+python -B -m src.replay_prototype_handoff --raw '../archive'
 ```
 
-The profiles file schema is:
+The helper recovers the original three profiles from the archive using the original
+selection rules and checks their configuration hash before scoring. It writes
+`prototype_profiles.json` under `processed_data/prototype_pool_replay/` and the
+other three files under that directory's `prototype_candidate_pools/`. Pass
+`--output processed_data/another_replay` to repeat the run in a new directory.
+The command uses the frozen 54-feature classifier. It leaves the original files
+in the table untouched and can take a few minutes while scanning the local archive.
 
-```json
-{
-  "as_of": "2021-01-01 00:00:00",
-  "origin": {"latitude": 39.9526, "longitude": -75.1652, "label": "demo origin"},
-  "profiles": [{"label": "local_demo_label", "user_id": "authorized_local_id"}]
-}
-```
-
-The example labels above are schema examples, not tested Yelp records. Eligible
-users need at least ten strictly earlier local restaurant reviews. The frozen model
-supports archival queries from `2019-02-10 21:58:55` through `2022-01-19` only.
+Expect the original `2021-01-01 00:00:00` snapshot at `39.9526,-75.1652`, with 5,698
+`selective_diner`, 5,551 `enthusiastic_frequent_diner`, and 5,683
+`balanced_regular_diner` candidates. The transcript uses the selective profile,
+Top 5, a 3 km radius, a price cap of 2, and a distance penalty of 0.02. The captured
+command paths, runtime, and gzip bytes may vary by environment. Compare the CSV
+rows and the transcript's deterministic recommendation fields when checking parity.
+The original gzip SHA-256 in the verified environment is
+`1d12072b09b7c4808d8e8c6796c044a52c294fe728cae0a36e48d50660a1ffb3`.
 
 ## Checkpoints
 
@@ -124,10 +93,9 @@ The final bundle contains `original_lr_refit` (78 features), `enhanced_lr`,
 uses `history_xgboost` from `final.joblib`. Keep both files in `models/` because
 `src.project verify` checks both, and use `baseline.joblib` for the official LR comparison.
 
-Once the project owner makes the checkpoints available on the private
-`classification-final` branch, check out that branch and run this smoke check
-from the repository root with the environment versions above. Use `python` from
-your activated environment, or substitute its executable path.
+With both checkpoints in `models/` on the private `classification-final` checkout,
+run this smoke check from the repository root. Use `python` from your activated
+environment, or substitute its executable path.
 
 ```powershell
 python -B -m src.project verify
@@ -240,18 +208,19 @@ alone does not remove this issue.
 
 Therefore:
 
-- Keep raw files, the local profiles file, tested output, candidate pools, and
-  executed notebook outputs out of Git and public prototypes.
+- Keep raw files and executed notebook outputs out of Git and public prototypes.
+- The four original real-data files in the handoff table already exist locally.
+  Keep them ignored while authorization remains unresolved. If the applicable
+  authorization confirms the files, recipients, and transfer method, share those
+  exact verified copies through the authorized channel.
 - Each teammate should obtain the dataset independently from Yelp and accept the
   applicable terms. That alone should not be treated as permission to transfer the
   derived checkpoints.
 - The project owner approved local preparation of `baseline.joblib` and
   `final.joblib` for the private course repository. Yelp authorization is separate.
   Yelp lists `dataset@yelp.com` for agreement questions.
-- Without that clearance, run the prototype/export in the authorized local
-  environment and use locally regenerated files only. For UI work outside that
-  environment, use clearly fictional synthetic businesses, IDs, coordinates and
-  probabilities—not anonymized Yelp rows.
+- Use the synthetic fixture for shared dashboard work and keep real inference
+  replays in the authorized local environment.
 
 This is a conservative project handoff policy, not legal advice. Public presentation
 or publication also requires the review described by the applicable Yelp agreement.
