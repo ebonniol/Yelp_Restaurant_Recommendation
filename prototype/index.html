@@ -3,139 +3,192 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Philadelphia Restaurant Recommender</title>
+<title>Philadelphia Restaurant Recommender | Policy Results</title>
 <style>
-  :root { color-scheme: light; --ink: #191f1b; --muted: #4d5a4f; --green: #205c42; --line: #d8ded4; }
+  :root { color-scheme: light; --ink: #18241e; --muted: #526057; --green: #226146; --line: #d8e0d6; --pale: #edf2ea; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; color: var(--ink); background: #f6f7f1; }
-  main { width: min(1220px, 100%); padding: clamp(1rem, 4vw, 3rem); margin: auto; }
+  body { margin: 0; color: var(--ink); background: #f7f8f3; font: 1rem/1.5 system-ui, sans-serif; }
+  main { max-width: 1180px; margin: auto; padding: clamp(1rem, 4vw, 3.5rem); }
   h1, h2, p { margin: 0; }
-  h1 { font: 500 clamp(2rem, 5vw, 3.6rem)/1.08 Georgia, serif; letter-spacing: -.035em; }
-  h2 { font-size: 1.14rem; }
-  header p, .controls p, .panel header p, .details { color: var(--muted); }
-  main > header p { margin-top: .75rem; }
-  .controls { display: grid; grid-template-columns: minmax(12rem, 1fr) 2fr; gap: 1.5rem; margin: 1.75rem 0 1.25rem; padding: 1.25rem; background: #eaf0e6; border-radius: 14px; }
-  .controls label { font-weight: 650; }
-  select { display: block; margin-top: .4rem; padding: .55rem; border: 1px solid #8e9c90; background: white; border-radius: 6px; color: inherit; font: inherit; width: 100%; }
-  .slider-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .8rem; }
-  input[type=range] { width: 100%; display: block; margin: .55rem 0; accent-color: var(--green); }
-  .controls p, .panel header p, .details { font-size: .875rem; }
-  .panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-  .panel { background: white; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-  .panel header { padding: 1rem; min-height: 6.25rem; border-bottom: 1px solid var(--line); }
-  .panel header p { margin-top: .15rem; }
-  .panel.balanced { border-color: var(--green); }
-  .balanced header { background: var(--green); color: white; }
-  .balanced header p { color: #e0eee6; }
-  ol { padding: 0 1rem 0 2.45rem; margin: 0; }
-  li { padding: .65rem 0 .65rem .15rem; }
-  li + li { border-top: 1px solid var(--line); }
-  li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
-  li strong { display: block; }
-  .summary { margin: .6rem 1rem 1rem; padding-top: .55rem; border-top: 1px solid var(--line); font-size: .875rem; font-weight: 650; color: var(--green); }
-  @media (max-width: 780px) { .panels { grid-template-columns: 1fr; } .panel header { min-height: 0; } }
-  @media (max-width: 540px) { .controls { grid-template-columns: 1fr; gap: 1rem; } }
+  h1 { max-width: 21ch; font: 500 clamp(2.3rem, 5vw, 4rem)/1.03 Georgia, serif; letter-spacing: -.045em; }
+  h2 { font-size: 1.15rem; }
+  header > p, .note, .scenario, footer { color: var(--muted); }
+  header > p { max-width: 70ch; margin-top: 1rem; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; padding: 1.25rem; margin-top: 1.75rem; border-radius: 14px; background: var(--pale); }
+  label { font-weight: 650; }
+  select { display: block; width: 100%; margin-top: .35rem; padding: .55rem; background: #fff; color: inherit; border: 1px solid #839589; border-radius: 6px; font: inherit; }
+  .scenario { grid-column: 1 / -1; font-size: .9rem; }
+  .insight { margin: 1rem 0; padding: 1rem 1.25rem; border-left: 4px solid var(--green); background: #fff; }
+  .insight p { margin-top: .3rem; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .card h2 { padding: 1rem 1.1rem .35rem; }
+  .card .note { margin: 0 1.1rem .9rem; font-size: .9rem; }
+  .table-frame { overflow: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; min-width: 670px; font-variant-numeric: tabular-nums; }
+  th, td { padding: .75rem 1rem; border-top: 1px solid var(--line); }
+  thead th { color: var(--muted); font-size: .8rem; font-weight: 650; }
+  tbody tr:first-child { background: #eff6ee; }
+  .metric { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+  .metric span { min-width: 5.1rem; }
+  meter { width: clamp(2rem, 7vw, 6rem); height: .72rem; accent-color: var(--green); }
+  meter::-webkit-meter-optimum-value { background: var(--green); }
+  meter::-moz-meter-bar { background: var(--green); }
+  footer { margin-top: 1.1rem; font-size: .85rem; }
+  footer p + p { margin-top: .3rem; }
+  @media (max-width: 630px) { .controls { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1>Philadelphia Restaurant Recommender</h1>
-    <p>Compare three ways to choose a top five. This prototype uses fictional restaurants, distances, ratings, and like probabilities.</p>
+    <p>Explore how the evaluated recommendation policies trade off predicted preference, travel distance, and list coverage.</p>
   </header>
-  <section class="controls" aria-label="Recommendation controls">
-    <div>
-      <label for="profile">Demo profile</label>
-      <select id="profile"></select>
-    </div>
-    <div>
-      <div class="slider-label">
-        <label for="penalty">Distance penalty</label>
-        <output id="penalty-value" for="penalty"></output>
-      </div>
-      <input id="penalty" type="range" min="0" max="0.15" step="0.01" value="0.02" aria-describedby="penalty-help">
-      <p id="penalty-help">Subtracted from the predicted like probability for each kilometer. Distances are straight-line estimates in this demo.</p>
+  <section class="controls" aria-label="Evaluation settings">
+    <label for="group">Evaluation cohort and origin<select id="group"></select></label>
+    <label for="scenario">Evaluated scenario<select id="scenario"></select></label>
+    <p class="scenario" id="settings"></p>
+  </section>
+  <section class="insight" aria-live="polite">
+    <h2>Balanced vs. highest predicted like</h2>
+    <p id="tradeoff"></p>
+  </section>
+  <section class="card" aria-labelledby="comparison">
+    <h2 id="comparison">Policy comparison</h2>
+    <p class="note" id="cohort-note"></p>
+    <div class="table-frame" tabindex="0" role="region" aria-labelledby="comparison">
+      <table>
+        <thead><tr>
+          <th scope="col">Policy</th>
+          <th scope="col">Avg. predicted like</th>
+          <th scope="col">Avg. distance</th>
+          <th scope="col">List fill</th>
+          <th scope="col" id="recall-label" hidden>Observed recall</th>
+        </tr></thead>
+        <tbody id="policy-rows"></tbody>
+      </table>
     </div>
   </section>
-  <section class="panels" aria-label="Top five recommendations">
-    <article class="panel balanced" id="balanced">
-      <header><h2>Balanced</h2><p>Highest like probability after the distance penalty</p></header>
-      <ol></ol><p class="summary" aria-live="polite"></p>
-    </article>
-    <article class="panel" id="nearest">
-      <header><h2>Nearest</h2><p>Shortest distance from the starting point</p></header>
-      <ol></ol><p class="summary"></p>
-    </article>
-    <article class="panel" id="rated">
-      <header><h2>Highest-rated</h2><p>Highest historical average rating</p></header>
-      <ol></ol><p class="summary"></p>
-    </article>
-  </section>
+  <footer>
+    <p>Source: Steven’s saved evaluation in <code>results/results.json</code>. The controls switch between evaluated scenarios. Values summarize recommendation lists across historical queries.</p>
+    <p>Predicted like means an estimated 4–5-star rating conditional on a review. Distance is straight-line distance.</p>
+  </footer>
 </main>
+<script id="saved-results" type="application/json">{"scenarios":{"relevance":{"radius":null,"penalty":0.0},"radius3_lambda0":{"radius":3,"penalty":0.0},"radius3_lambda02":{"radius":3,"penalty":0.02},"radius3_lambda05":{"radius":3,"penalty":0.05},"radius3_lambda10":{"radius":3,"penalty":0.1},"radius1":{"radius":1,"penalty":0.02},"radius5":{"radius":5,"penalty":0.02},"budget2":{"radius":3,"penalty":0.02,"max_price":2},"italian":{"radius":3,"penalty":0.02,"include":["Italian"]},"diverse_budget2":{"radius":3,"penalty":0.02,"max_price":2,"min_families":3,"coverage_bonus":0.02,"retention":0.95},"k3":{"radius":3,"penalty":0.02,"k":3},"k10":{"radius":3,"penalty":0.02,"k":10},"snapshot_open":{"radius":3,"penalty":0.02,"snapshot_open":true}},"summary":{"audit:city_center_scenario":{"budget2":{"balanced":{"queries":340,"probability":0.9186801906894235,"distance":0.8125912594518718,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.5379445141729187,"distance":0.0702567309150366,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8743798368993927,"distance":1.2275799422567641,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9249508193310569,"distance":1.85425784805724,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9187123203978819,"distance":1.9304500344349058,"fill":1.0,"recall":null}},"diverse_budget2":{"balanced":{"queries":340,"probability":0.9158717146691154,"distance":0.9228617620689124,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.5379445141729187,"distance":0.0702567309150366,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8743798368993927,"distance":1.2275799422567641,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9249508193310569,"distance":1.85425784805724,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9187123203978819,"distance":1.9304500344349058,"fill":1.0,"recall":null}},"italian":{"balanced":{"queries":340,"probability":0.8973136030575808,"distance":1.163377629071098,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.5970909315873595,"distance":0.2391157405230953,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8495333396336612,"distance":1.6691567272643932,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9038013537140454,"distance":1.8472570633646817,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.8930625766515732,"distance":2.0127383332941102,"fill":1.0,"recall":null}},"k10":{"balanced":{"queries":340,"probability":0.9131792625960182,"distance":0.894853546243587,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.5634363468079006,"distance":0.09312307559602917,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8697208237122087,"distance":1.5056766479496975,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9198094906175838,"distance":1.815532711351627,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9111427542041329,"distance":1.832994957772913,"fill":1.0,"recall":null}},"k3":{"balanced":{"queries":340,"probability":0.923019563275225,"distance":0.7880640128995307,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.5762553999090896,"distance":0.05252152640170673,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8757805254529504,"distance":1.3294699713500189,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9288251084439895,"distance":1.8466416347465757,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9243493728777942,"distance":1.987004150049174,"fill":1.0,"recall":null}},"radius1":{"balanced":{"queries":340,"probability":0.9081466168165206,"distance":0.6177536054904001,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.5379445141729187,"distance":0.0702567309150366,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8801187091890503,"distance":0.6645711828126314,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9091775384019403,"distance":0.7210389107984626,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9040260197485195,"distance":0.7176283806916416,"fill":1.0,"recall":null}},"radius3_lambda0":{"balanced":{"queries":340,"probability":0.9251323326545603,"distance":1.8673192149639446,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.5379445141729187,"distance":0.0702567309150366,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8719715927453602,"distance":1.386445359000809,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9251323326545603,"distance":1.8673192149639446,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9190390765666961,"distance":2.086918051669908,"fill":1.0,"recall":null}},"radius3_lambda02":{"balanced":{"queries":340,"probability":0.918698267901645,"distance":0.8042702168977699,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.5379445141729187,"distance":0.0702567309150366,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8719715927453602,"distance":1.386445359000809,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9251323326545603,"distance":1.8673192149639446,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9190390765666961,"distance":2.086918051669908,"fill":1.0,"recall":null}},"radius3_lambda05":{"balanced":{"queries":340,"probability":0.911555449401631,"distance":0.5804769507634875,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.5379445141729187,"distance":0.0702567309150366,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8719715927453602,"distance":1.386445359000809,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9251323326545603,"distance":1.8673192149639446,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9190390765666961,"distance":2.086918051669908,"fill":1.0,"recall":null}},"radius3_lambda10":{"balanced":{"queries":340,"probability":0.900162482787581,"distance":0.4230646602939574,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.5379445141729187,"distance":0.0702567309150366,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8719715927453602,"distance":1.386445359000809,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9251323326545603,"distance":1.8673192149639446,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9190390765666961,"distance":2.086918051669908,"fill":1.0,"recall":null}},"radius5":{"balanced":{"queries":340,"probability":0.918698267901645,"distance":0.8042702168977699,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.5379445141729187,"distance":0.0702567309150366,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8705427345107584,"distance":1.8907204845825005,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9256614185431424,"distance":2.173430375254618,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9204949464868096,"distance":2.35232477489574,"fill":1.0,"recall":null}},"relevance":{"balanced":{"queries":340,"probability":0.9258065093966091,"distance":2.7711019397094314,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.5379445141729187,"distance":0.0702567309150366,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8705799424472977,"distance":4.2509654607253475,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9258065093966091,"distance":2.7711019397094314,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9204949464868096,"distance":2.35232477489574,"fill":1.0,"recall":null}},"snapshot_open":{"balanced":{"queries":340,"probability":0.9185510963201523,"distance":0.8007114709448945,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.5573222046389299,"distance":0.09348084725460554,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8725844448980163,"distance":1.3902209786672795,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9249213781426935,"distance":1.8742694783373706,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9190654924687217,"distance":2.0593053565053023,"fill":1.0,"recall":null}}},"audit:last_review_proxy":{"budget2":{"balanced":{"queries":340,"probability":0.9070137556861428,"distance":0.942078450113991,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.608497373452958,"distance":0.0955783552533926,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8689611202653716,"distance":1.6510155925656518,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9125064383534824,"distance":1.7160260368592404,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9044398313059526,"distance":1.802847004903412,"fill":1.0,"recall":null}},"diverse_budget2":{"balanced":{"queries":340,"probability":0.9047678686172913,"distance":1.0140408666619753,"fill":0.9970588235294118,"recall":null},"nearest":{"queries":340,"probability":0.608497373452958,"distance":0.0955783552533926,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8689611202653716,"distance":1.6510155925656518,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9125064383534824,"distance":1.7160260368592404,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9044398313059526,"distance":1.802847004903412,"fill":1.0,"recall":null}},"italian":{"balanced":{"queries":340,"probability":0.8587059973793871,"distance":1.3691465082632874,"fill":0.9905882352941177,"recall":null},"nearest":{"queries":340,"probability":0.6286028084509513,"distance":0.39918367485615147,"fill":0.9905882352941177,"recall":null},"official_lr":{"queries":340,"probability":0.82356236103703,"distance":1.8084241958889282,"fill":0.9905882352941177,"recall":null},"probability":{"queries":340,"probability":0.8629278965732631,"distance":1.8345320096436528,"fill":0.9905882352941177,"recall":null},"rating":{"queries":340,"probability":0.8526634923675481,"distance":1.7807028068521327,"fill":0.9905882352941177,"recall":null}},"k10":{"balanced":{"queries":340,"probability":0.9003016229938058,"distance":1.0175567527130946,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.6244074892033549,"distance":0.12277724240570523,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8645889343584285,"distance":1.6821383417128,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9057735064450432,"distance":1.72819129455378,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.8950718955958591,"distance":1.7811048788169646,"fill":1.0,"recall":null}},"k3":{"balanced":{"queries":340,"probability":0.9128486389622968,"distance":0.8317245764326481,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.6273873385699357,"distance":0.05556009885399292,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.869717729354606,"distance":1.6501379808167036,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9186615226899877,"distance":1.7048728305220828,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9122178182005882,"distance":1.7719543980843695,"fill":1.0,"recall":null}},"radius1":{"balanced":{"queries":340,"probability":0.8789125743157723,"distance":0.5069079066902702,"fill":0.9976470588235293,"recall":null},"nearest":{"queries":340,"probability":0.624322352865163,"distance":0.07541680808703077,"fill":0.9976470588235293,"recall":null},"official_lr":{"queries":340,"probability":0.8542876445195254,"distance":0.5949208300466374,"fill":0.9976470588235293,"recall":null},"probability":{"queries":340,"probability":0.8798255046500879,"distance":0.5996714027912681,"fill":0.9976470588235293,"recall":null},"rating":{"queries":340,"probability":0.8686607849948547,"distance":0.5939337289632031,"fill":0.9976470588235293,"recall":null}},"radius3_lambda0":{"balanced":{"queries":340,"probability":0.9138260636259528,"distance":1.7056229924766586,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.6241532489219133,"distance":0.07728013173284118,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8674013692666502,"distance":1.6513309318912934,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9138260636259528,"distance":1.7056229924766586,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9052983596044428,"distance":1.8009862851506464,"fill":1.0,"recall":null}},"radius3_lambda02":{"balanced":{"queries":340,"probability":0.9081075060016969,"distance":0.8975029521704192,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.6241532489219133,"distance":0.07728013173284118,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8674013692666502,"distance":1.6513309318912934,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9138260636259528,"distance":1.7056229924766586,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9052983596044428,"distance":1.8009862851506464,"fill":1.0,"recall":null}},"radius3_lambda05":{"balanced":{"queries":340,"probability":0.898219906407244,"distance":0.594157680618882,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.6241532489219133,"distance":0.07728013173284118,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8674013692666502,"distance":1.6513309318912934,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9138260636259528,"distance":1.7056229924766586,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9052983596044428,"distance":1.8009862851506464,"fill":1.0,"recall":null}},"radius3_lambda10":{"balanced":{"queries":340,"probability":0.8850015024051947,"distance":0.4074095428943583,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.6241532489219133,"distance":0.07728013173284118,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8674013692666502,"distance":1.6513309318912934,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9138260636259528,"distance":1.7056229924766586,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9052983596044428,"distance":1.8009862851506464,"fill":1.0,"recall":null}},"radius5":{"balanced":{"queries":340,"probability":0.9105586644481211,"distance":0.9695658130522593,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.6241532489219133,"distance":0.07728013173284118,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.868165257310166,"distance":2.465119561415232,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9195409993914997,"distance":2.543860743234814,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9123336485203575,"distance":2.6481471796435856,"fill":1.0,"recall":null}},"relevance":{"balanced":{"queries":340,"probability":0.9258065093966091,"distance":4.93026349714521,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.6241532489219133,"distance":0.07728013173284118,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8705799424472977,"distance":6.284277286076031,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9258065093966091,"distance":4.93026349714521,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.9204949464868096,"distance":4.566930322616536,"fill":1.0,"recall":null}},"snapshot_open":{"balanced":{"queries":340,"probability":0.907935282588005,"distance":0.9326945378636581,"fill":1.0,"recall":null},"nearest":{"queries":340,"probability":0.6611960566657431,"distance":0.11899991906355292,"fill":1.0,"recall":null},"official_lr":{"queries":340,"probability":0.8699117416844648,"distance":1.673510660784281,"fill":1.0,"recall":null},"probability":{"queries":340,"probability":0.9133601209696601,"distance":1.7102699547550562,"fill":1.0,"recall":null},"rating":{"queries":340,"probability":0.905053153108148,"distance":1.8073136100605132,"fill":1.0,"recall":null}}},"positive:last_review_proxy":{"budget2":{"balanced":{"queries":340,"probability":0.9209401659415003,"distance":0.8242593292249167,"fill":1.0,"recall":0.00463244076110245},"nearest":{"queries":340,"probability":0.6489723996595899,"distance":0.07371409872867937,"fill":1.0,"recall":0.0},"official_lr":{"queries":340,"probability":0.8878791031986537,"distance":1.6337866172479125,"fill":1.0,"recall":0.0032169980762743544},"probability":{"queries":340,"probability":0.926798679581265,"distance":1.725638826359471,"fill":1.0,"recall":0.005095593665381144},"rating":{"queries":340,"probability":0.9198692962271728,"distance":1.7718126910985463,"fill":1.0,"recall":0.012554361204562239}},"diverse_budget2":{"balanced":{"queries":340,"probability":0.9178682211605443,"distance":0.907384048843563,"fill":0.9960449659473208,"recall":0.006355588377414913},"nearest":{"queries":340,"probability":0.6489723996595899,"distance":0.07371409872867937,"fill":1.0,"recall":0.0},"official_lr":{"queries":340,"probability":0.8878791031986537,"distance":1.6337866172479125,"fill":1.0,"recall":0.0032169980762743544},"probability":{"queries":340,"probability":0.926798679581265,"distance":1.725638826359471,"fill":1.0,"recall":0.005095593665381144},"rating":{"queries":340,"probability":0.9198692962271728,"distance":1.7718126910985463,"fill":1.0,"recall":0.012554361204562239}},"italian":{"balanced":{"queries":340,"probability":0.8845297749201269,"distance":1.2501687606282397,"fill":0.9975777467793551,"recall":0.0},"nearest":{"queries":340,"probability":0.6581860757164111,"distance":0.33522570846603605,"fill":0.9975777467793551,"recall":0.006900795930089439},"official_lr":{"queries":340,"probability":0.8519576390433509,"distance":1.7938894146012474,"fill":0.9975777467793551,"recall":0.0},"probability":{"queries":340,"probability":0.8892525420371723,"distance":1.7806048081332917,"fill":0.9975777467793551,"recall":0.0},"rating":{"queries":340,"probability":0.8801661127043716,"distance":1.7263246118623696,"fill":0.9975777467793551,"recall":0.0}},"k10":{"balanced":{"queries":340,"probability":0.9156655399981483,"distance":0.8924536594341589,"fill":1.0,"recall":0.006355588377414913},"nearest":{"queries":340,"probability":0.6569712309391004,"distance":0.1003453749638426,"fill":1.0,"recall":0.00592106342824321},"official_lr":{"queries":340,"probability":0.8842044243431466,"distance":1.6507410602693744,"fill":1.0,"recall":0.008454136010138308},"probability":{"queries":340,"probability":0.9217027481071589,"distance":1.7197924016417696,"fill":1.0,"recall":0.008369574136374826},"rating":{"queries":340,"probability":0.9125772827353581,"distance":1.751214979282706,"fill":1.0,"recall":0.01825551817510462}},"k3":{"balanced":{"queries":340,"probability":0.926187173879752,"distance":0.743280400843647,"fill":1.0,"recall":0.004348896364979076},"nearest":{"queries":340,"probability":0.6655167930144238,"distance":0.0456678874780744,"fill":1.0,"recall":0.0},"official_lr":{"queries":340,"probability":0.8893538627919331,"distance":1.619641819060745,"fill":1.0,"recall":0.00028354439612337373},"probability":{"queries":340,"probability":0.9318504046046863,"distance":1.7138507125918763,"fill":1.0,"recall":0.004348896364979076},"rating":{"queries":340,"probability":0.9260478075386765,"distance":1.732074833852409,"fill":1.0,"recall":0.005210470173135308}},"radius1":{"balanced":{"queries":340,"probability":0.9033565514706072,"distance":0.48393473842379886,"fill":0.9995175186674324,"recall":0.006355588377414913},"nearest":{"queries":340,"probability":0.6611131157135175,"distance":0.0628161605033517,"fill":0.9995175186674324,"recall":0.0},"official_lr":{"queries":340,"probability":0.8790002920267237,"distance":0.5862332172579997,"fill":0.9995175186674324,"recall":0.005340162103516497},"probability":{"queries":340,"probability":0.9045051777461618,"distance":0.6078621945983267,"fill":0.9995175186674324,"recall":0.006355588377414913},"rating":{"queries":340,"probability":0.8965959528726579,"distance":0.5832505883991134,"fill":0.9995175186674324,"recall":0.010289652908837287}},"radius3_lambda0":{"balanced":{"queries":340,"probability":0.9279951261654353,"distance":1.7254126269592023,"fill":1.0,"recall":0.004348896364979076},"nearest":{"queries":340,"probability":0.6610795378665434,"distance":0.0631958605473377,"fill":1.0,"recall":0.0},"official_lr":{"queries":340,"probability":0.8872250750681683,"distance":1.616016214964429,"fill":1.0,"recall":0.006556622265984702},"probability":{"queries":340,"probability":0.9279951261654353,"distance":1.7254126269592023,"fill":1.0,"recall":0.004348896364979076},"rating":{"queries":340,"probability":0.9209448699491628,"distance":1.7633934368863395,"fill":1.0,"recall":0.008517272503487322}},"radius3_lambda02":{"balanced":{"queries":340,"probability":0.9219127472126621,"distance":0.7842827368980806,"fill":1.0,"recall":0.00463244076110245},"nearest":{"queries":340,"probability":0.6610795378665434,"distance":0.0631958605473377,"fill":1.0,"recall":0.0},"official_lr":{"queries":340,"probability":0.8872250750681683,"distance":1.616016214964429,"fill":1.0,"recall":0.006556622265984702},"probability":{"queries":340,"probability":0.9279951261654353,"distance":1.7254126269592023,"fill":1.0,"recall":0.004348896364979076},"rating":{"queries":340,"probability":0.9209448699491628,"distance":1.7633934368863395,"fill":1.0,"recall":0.008517272503487322}},"radius3_lambda05":{"balanced":{"queries":340,"probability":0.9128396910962592,"distance":0.5020299858720058,"fill":1.0,"recall":0.00607204398129154},"nearest":{"queries":340,"probability":0.6610795378665434,"distance":0.0631958605473377,"fill":1.0,"recall":0.0},"official_lr":{"queries":340,"probability":0.8872250750681683,"distance":1.616016214964429,"fill":1.0,"recall":0.006556622265984702},"probability":{"queries":340,"probability":0.9279951261654353,"distance":1.7254126269592023,"fill":1.0,"recall":0.004348896364979076},"rating":{"queries":340,"probability":0.9209448699491628,"distance":1.7633934368863395,"fill":1.0,"recall":0.008517272503487322}},"radius3_lambda10":{"balanced":{"queries":340,"probability":0.9018577007920864,"distance":0.3432048769730536,"fill":1.0,"recall":0.008217773036842537},"nearest":{"queries":340,"probability":0.6610795378665434,"distance":0.0631958605473377,"fill":1.0,"recall":0.0},"official_lr":{"queries":340,"probability":0.8872250750681683,"distance":1.616016214964429,"fill":1.0,"recall":0.006556622265984702},"probability":{"queries":340,"probability":0.9279951261654353,"distance":1.7254126269592023,"fill":1.0,"recall":0.004348896364979076},"rating":{"queries":340,"probability":0.9209448699491628,"distance":1.7633934368863395,"fill":1.0,"recall":0.008517272503487322}},"radius5":{"balanced":{"queries":340,"probability":0.9241459798830474,"distance":0.8554501518209772,"fill":1.0,"recall":0.00463244076110245},"nearest":{"queries":340,"probability":0.6610795378665434,"distance":0.0631958605473377,"fill":1.0,"recall":0.0},"official_lr":{"queries":340,"probability":0.8878234318842927,"distance":2.3776764039484197,"fill":1.0,"recall":0.004484742393989953},"probability":{"queries":340,"probability":0.932855660587982,"distance":2.5513796553054657,"fill":1.0,"recall":0.004348896364979076},"rating":{"queries":340,"probability":0.9266261117075096,"distance":2.5763787789879578,"fill":1.0,"recall":0.006683351111840486}},"relevance":{"balanced":{"queries":340,"probability":0.9388412966719016,"distance":4.806302131040571,"fill":1.0,"recall":0.004348896364979076},"nearest":{"queries":340,"probability":0.6610795378665434,"distance":0.0631958605473377,"fill":1.0,"recall":0.0},"official_lr":{"queries":340,"probability":0.8901133428588712,"distance":5.441880701851638,"fill":1.0,"recall":0.008521831095064868},"probability":{"queries":340,"probability":0.9388412966719016,"distance":4.806302131040571,"fill":1.0,"recall":0.004348896364979076},"rating":{"queries":340,"probability":0.9341694381333477,"distance":4.054951362135988,"fill":1.0,"recall":0.005821777303684254}},"snapshot_open":{"balanced":{"queries":340,"probability":0.9215262929277325,"distance":0.811055114654146,"fill":1.0,"recall":0.00463244076110245},"nearest":{"queries":340,"probability":0.6939130811066432,"distance":0.09954332965529135,"fill":1.0,"recall":0.006257487486666119},"official_lr":{"queries":340,"probability":0.8896830254023839,"distance":1.6283362318607129,"fill":1.0,"recall":0.006556622265984702},"probability":{"queries":340,"probability":0.927519589984858,"distance":1.7382473865355803,"fill":1.0,"recall":0.004348896364979076},"rating":{"queries":340,"probability":0.9205549451362277,"distance":1.7566228279649747,"fill":1.0,"recall":0.012554361204562239}}}}}</script>
 <script>
-  // Synthetic candidates with profile-specific like probabilities.
-  const profiles = ["Center City diner", "Center City brunch fan"];
-  const candidates = [
-    { id: "01", name: "Juniper Table", cuisine: "New American", km: 2.9, stars: 4.3, probabilities: [.94, .72] },
-    { id: "02", name: "Spruce Noodle House", cuisine: "Vietnamese", km: 1.4, stars: 4.2, probabilities: [.90, .70] },
-    { id: "03", name: "Market Street Oven", cuisine: "Pizza", km: .5, stars: 4.1, probabilities: [.81, .74] },
-    { id: "04", name: "Cedar & Sesame", cuisine: "Middle Eastern", km: 2.1, stars: 4.7, probabilities: [.88, .77] },
-    { id: "05", name: "Morning Finch", cuisine: "Brunch", km: .3, stars: 4.4, probabilities: [.73, .94] },
-    { id: "06", name: "Walnut Pantry", cuisine: "Vegetarian", km: .8, stars: 4.6, probabilities: [.79, .86] },
-    { id: "07", name: "Riverside Dumpling Bar", cuisine: "Chinese", km: 3.3, stars: 4.8, probabilities: [.91, .73] },
-    { id: "08", name: "Linden Coffee Kitchen", cuisine: "Cafe", km: 1.7, stars: 4.5, probabilities: [.76, .92] },
-    { id: "09", name: "South Street Taqueria", cuisine: "Mexican", km: 1.1, stars: 4.0, probabilities: [.83, .79] }
-  ];
-
-  const profile = document.querySelector("#profile");
-  const penalty = document.querySelector("#penalty");
-  const penaltyValue = document.querySelector("#penalty-value");
-  profiles.forEach((label, index) => profile.add(new Option(label, index)));
-
-  const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
-  const formatPercent = value => percent.format(value);
-  const average = (rows, field) => rows.reduce((sum, row) => sum + row[field], 0) / rows.length;
-  const policies = {
-    balanced: row => row.probability - Number(penalty.value) * row.km,
-    nearest: row => -row.km,
-    rated: row => row.stars
+  const saved = JSON.parse(document.getElementById("saved-results").textContent);
+  const groups = {
+    "audit:last_review_proxy": "Audit · last-reviewed restaurant proxy",
+    "audit:city_center_scenario": "Audit · City Hall",
+    "positive:last_review_proxy": "Positive-review replay · last-reviewed restaurant proxy"
   };
+  const scenarios = {
+    radius3_lambda02: "3 km · 2 points/km",
+    radius3_lambda0: "3 km · no distance penalty",
+    radius3_lambda05: "3 km · 5 points/km",
+    radius3_lambda10: "3 km · 10 points/km",
+    radius1: "1 km · 2 points/km",
+    radius5: "5 km · 2 points/km",
+    relevance: "No radius · no distance penalty",
+    budget2: "3 km · up to price tier 2",
+    italian: "3 km · Italian restaurants",
+    diverse_budget2: "3 km · price and diversity constraints",
+    k3: "3 km · top 3",
+    k10: "3 km · top 10",
+    snapshot_open: "3 km · marked open in historical snapshot"
+  };
+  const policies = {
+    balanced: "Balanced",
+    probability: "Highest predicted like",
+    nearest: "Nearest",
+    rating: "Highest historical rating",
+    official_lr: "Logistic regression comparator"
+  };
+  const group = document.getElementById("group");
+  const scenario = document.getElementById("scenario");
+  const rows = document.getElementById("policy-rows");
+  const number = new Intl.NumberFormat("en-US");
+  const percent = (value, digits = 1) => value === null ? "—" : (100 * value).toFixed(digits) + "%";
+  const km = value => value === null ? "—" : value.toFixed(2) + " km";
 
-  function renderList(panel, rows, score) {
-    const top = [...rows].sort((a, b) =>
-      score(b) - score(a) || b.probability - a.probability || a.km - b.km || a.id.localeCompare(b.id)
-    ).slice(0, 5);
+  function options(select, labels) {
+    select.replaceChildren(...Object.entries(labels).map(([value, label]) => new Option(label, value)));
+  }
 
-    const items = top.map(row => {
-      const item = document.createElement("li");
-      const name = document.createElement("strong");
-      const details = document.createElement("span");
-      name.textContent = row.name;
-      details.className = "details";
-      details.textContent = [
-        row.cuisine, row.km.toFixed(1) + " km", row.stars.toFixed(1) + " / 5 stars",
-        formatPercent(row.probability) + " predicted like"
-      ].join(" · ");
-      item.append(name, details);
-      return item;
-    });
+  function metricCell(row, value, label, max) {
+    const cell = row.insertCell();
+    const line = document.createElement("div");
+    line.className = "metric";
+    const text = document.createElement("span");
+    text.textContent = label;
+    line.append(text);
+    if (value !== null) {
+      const meter = document.createElement("meter");
+      meter.max = max;
+      meter.value = value;
+      meter.setAttribute("aria-hidden", "true");
+      line.append(meter);
+    }
+    cell.append(line);
+  }
 
-    panel.querySelector("ol").replaceChildren(...items);
-    panel.querySelector(".summary").textContent =
-      "Top-five averages · " + average(top, "km").toFixed(2) + " km · " +
-      formatPercent(average(top, "probability")) + " predicted like";
+  function difference(value, units, digits, low, high) {
+    if (Math.abs(value) < 0.5 * 10 ** -digits) return "no change in " + units;
+    return Math.abs(value).toFixed(digits) + " " + (value < 0 ? low : high);
   }
 
   function render() {
-    penaltyValue.value = Math.round(Number(penalty.value) * 100) + " percentage points / km";
-    const rows = candidates.map(candidate => ({
-      ...candidate, probability: candidate.probabilities[Number(profile.value)]
-    }));
-    Object.entries(policies).forEach(([id, score]) => renderList(document.getElementById(id), rows, score));
+    const records = saved.summary[group.value][scenario.value];
+    const parameters = saved.scenarios[scenario.value];
+    const [cohort, origin] = group.value.split(":");
+    const recall = cohort === "positive";
+    const k = parameters.k ?? 5;
+    const conditions = [
+      "Top " + k,
+      parameters.radius === null ? "Unlimited radius" : parameters.radius + " km radius",
+      (100 * parameters.penalty).toFixed(0) + " percentage points/km",
+      origin === "last_review_proxy" ? "Origin uses the last previously reviewed restaurant" : "Origin is Philadelphia City Hall"
+    ];
+    if (parameters.max_price) conditions.push("Price tiers 1–" + parameters.max_price);
+    if (parameters.include) conditions.push(parameters.include.join(", "));
+    if (parameters.min_families) conditions.push("At least " + parameters.min_families + " category families");
+    if (parameters.snapshot_open) conditions.push("Historical snapshot open status");
+    document.getElementById("settings").textContent = conditions.join(" · ");
+    document.getElementById("recall-label").textContent = "Observed Recall@" + k;
+    document.getElementById("recall-label").hidden = !recall;
+    document.getElementById("cohort-note").textContent =
+      number.format(records.balanced.queries) + " evaluated queries · Distance bars share a scale within this scenario.";
+
+    const balanced = records.balanced;
+    const relevance = records.probability;
+    const comparable = [balanced.distance, relevance.distance, balanced.probability, relevance.probability]
+      .every(value => value !== null);
+    document.getElementById("tradeoff").textContent = comparable ?
+      difference(balanced.distance - relevance.distance, "average distance", 2, "km closer", "km farther") +
+        " · " + difference(100 * (balanced.probability - relevance.probability),
+          "average predicted like", 2, "percentage points lower predicted like", "percentage points higher predicted like") :
+      "This comparison is unavailable for the selected scenario.";
+
+    const maxDistance = Math.max(0.01, ...Object.values(records).map(record => record.distance ?? 0));
+    rows.replaceChildren();
+    Object.entries(policies).forEach(([key, label]) => {
+      const record = records[key];
+      const row = rows.insertRow();
+      const heading = document.createElement("th");
+      heading.scope = "row";
+      heading.textContent = label;
+      row.append(heading);
+      metricCell(row, record.probability, percent(record.probability), 1);
+      metricCell(row, record.distance, km(record.distance), maxDistance);
+      row.insertCell().textContent = percent(record.fill);
+      if (recall) row.insertCell().textContent = percent(record.recall, 2);
+    });
   }
 
-  penalty.addEventListener("input", render);
-  profile.addEventListener("change", render);
+  options(group, groups);
+  options(scenario, scenarios);
+  group.addEventListener("change", render);
+  scenario.addEventListener("change", render);
   render();
 </script>
 </body>
