@@ -3,8 +3,8 @@ __pycache__/
 .ipynb_checkpoints/
 # Keep raw Yelp data, row-level exports, and generated artifacts local.
 archive/
-processed_data/
-**/processed_data/
+# processed_data/
+# **/processed_data/
 models/*.joblib
 !/models/baseline.joblib
 !/models/final.joblib
