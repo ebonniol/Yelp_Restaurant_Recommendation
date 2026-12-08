@@ -694,6 +694,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
   input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
   #demo-penalty { display: block; width: 100%; accent-color: var(--green); margin: .8rem 0 0; cursor: pointer; }
   #demo-penalty-label { float: right; font-size: .8rem; color: var(--green); font-weight: 650; }
+  .profile-brief { grid-column: 1 / -1; margin: 0; padding: .85rem 1rem; background: var(--soft);
+    border: 1px solid var(--line); border-radius: 10px; }
+  .profile-brief h2 { font-size: .95rem; }
+  .profile-metrics { display: flex; flex-wrap: wrap; gap: .3rem 1.65rem; margin: .45rem 0; }
+  .profile-metrics div { display: flex; gap: .35rem; align-items: baseline; }
+  .profile-metrics dt, .profile-context { color: var(--muted); font-size: .8rem; }
+  .profile-metrics dd { margin: 0; color: var(--green); font-weight: 700; font-variant-numeric: tabular-nums; }
   .demo-source { grid-column: 1 / -1; font-size: .84rem; color: var(--muted); }
   .demo-source { border-top: 1px solid var(--line); padding-top: .7rem; }
   .demo-grid { display: grid; grid-template-columns: minmax(280px, .8fr) minmax(0, 1.35fr); gap: 1rem; margin-top: 1rem; }
@@ -755,6 +762,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <label>Distance penalty <output id="demo-penalty-label">2 points/km</output>
       <input type="range" id="demo-penalty" min="0" max="10" step="0.5" value="2">
     </label>
+    <section class="profile-brief" aria-labelledby="profile-heading" aria-live="polite">
+      <h2 id="profile-heading"></h2>
+      <dl id="profile-metrics" class="profile-metrics"></dl>
+      <p id="profile-context" class="profile-context"></p>
+    </section>
     <p id="demo-source" class="demo-source"></p>
   </section>
   <section class="demo-grid" aria-label="Recommendations and map">
@@ -978,6 +990,35 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   const asKilometers = distance => distance.toFixed(2) + " km";
   const displaySpecialties = row => tags(row).filter(tag => !/^(restaurants|food)$/i.test(tag)).slice(0, 2).join(" · ");
 
+  function renderProfile() {
+    const stats = active.profiles?.[profile.value] ?? {};
+    const title = profile.selectedOptions[0].textContent;
+    $("profile-heading").textContent = title + (local ? " · Review history" : " · Fictional profile");
+    const number = new Intl.NumberFormat("en-US");
+    const metrics = [];
+    if (Number.isFinite(stats.prior_reviews)) {
+      metrics.push(["Prior reviews", number.format(stats.prior_reviews)]);
+    }
+    if (Number.isFinite(stats.prior_mean_stars)) {
+      metrics.push(["Average rating", stats.prior_mean_stars.toFixed(2) + " / 5"]);
+    }
+    if (Number.isFinite(stats.prior_like_ratio)) {
+      metrics.push(["Rated 4–5 stars", asPercent(stats.prior_like_ratio)]);
+    }
+    const hasHistory = metrics.length > 0;
+    metrics.push(["Eligible restaurants", number.format(byProfile.get(profile.value).length)]);
+    $("profile-metrics").replaceChildren(...metrics.map(([label, value]) => {
+      const item = createNode("div");
+      item.append(createNode("dt", label), createNode("dd", value));
+      return item;
+    }));
+    $("profile-context").textContent = hasHistory
+      ? "Demo diners had at least 10 prior Philadelphia restaurant reviews. Each diner’s history informs their scores, and restaurants they already reviewed are excluded from their pool."
+      : local
+        ? "This export contains candidate scores but no review-history summary for this diner."
+        : "This preview uses example scores. Build from the replay export to see the historical diner profiles.";
+  }
+
   function renderDemo({ refit = false } = {}) {
     const cost = Number(penalty.value);
     $("demo-penalty-label").textContent = cost + " pts/km";
@@ -1037,11 +1078,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   }
 
   profile.addEventListener("change", () => {
+    renderProfile();
     updateCategories();
     renderDemo({ refit: true });
   });
   category.addEventListener("change", () => renderDemo({ refit: true }));
   penalty.addEventListener("input", () => renderDemo());
+  renderProfile();
   updateCategories();
   renderDemo({ refit: true });
   renderStreetLabels();

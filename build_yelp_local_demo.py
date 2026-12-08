@@ -4,6 +4,7 @@ import csv
 import gzip
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 import sys
@@ -100,8 +101,11 @@ def score_prepared(repo, inference_dir, origin):
     return rows
 
 
-def embed(template, origin, rows):
-    payload = json.dumps({"origin": origin, "rows": rows}, allow_nan=False, separators=(",", ":"))
+def embed(template, origin, rows, profiles=None):
+    payload = json.dumps(
+        {"origin": origin, "rows": rows, "profiles": profiles or {}},
+        allow_nan=False, separators=(",", ":"),
+    )
     payload = payload.replace("<", "\\u003c")
     placeholder = re.compile(r'(<script id="local-scored-pools" type="application/json">)null(</script>)')
     result, count = placeholder.subn(lambda match: match[1] + payload + match[2], template)
@@ -133,7 +137,20 @@ def load_replayed_pools(path):
             rows.append(row)
     if not rows or len(rows) != manifest.get("rows", len(rows)):
         raise SystemExit("The candidate pool is empty or its row count differs from the manifest.")
-    return manifest["origin"], rows
+    labels = {row["profile_label"] for row in rows}
+    fields = ("prior_reviews", "prior_mean_stars", "prior_like_ratio")
+    profiles = {}
+    for summary in manifest.get("profiles") or []:
+        if summary.get("label") not in labels:
+            continue
+        metrics = {}
+        for field in fields:
+            value = summary.get(field)
+            if type(value) in (int, float) and math.isfinite(value):
+                metrics[field] = value
+        if metrics:
+            profiles[summary["label"]] = metrics
+    return manifest["origin"], rows, profiles
 
 
 def main():
@@ -150,6 +167,7 @@ def main():
     template = args.template.read_text(encoding="utf-8")
     sys.path.insert(0, str(repo))
     origin = {"latitude": 39.9526, "longitude": -75.1652, "label": "Philadelphia City Hall"}
+    profiles = {}
     if args.inference_dir:
         rows = score_prepared(repo, args.inference_dir, origin)
         template = template.replace(
@@ -159,7 +177,7 @@ def main():
         )
         filename = "Yelp_Baseline_Demo.html"
     elif args.pools:
-        origin, rows = load_replayed_pools(args.pools)
+        origin, rows, profiles = load_replayed_pools(args.pools)
         print(f"Loaded {len(rows):,} real-model scores from the replay.")
         filename = "Yelp_Model_Demo.html"
     else:
@@ -179,7 +197,7 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     output = folder / filename
     scratch = output.with_suffix(".html.tmp")
-    scratch.write_text(embed(template, origin, rows), encoding="utf-8")
+    scratch.write_text(embed(template, origin, rows, profiles), encoding="utf-8")
     scratch.replace(output)
     print(f"Open {output} in your browser.")
 
