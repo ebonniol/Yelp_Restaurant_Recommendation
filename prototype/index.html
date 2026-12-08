@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Philadelphia Restaurant Recommender</title>
+<style>
+  :root { color-scheme: light; --ink: #191f1b; --muted: #4d5a4f; --green: #205c42; --line: #d8ded4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; color: var(--ink); background: #f6f7f1; }
+  main { width: min(1220px, 100%); padding: clamp(1rem, 4vw, 3rem); margin: auto; }
+  h1, h2, p { margin: 0; }
+  h1 { font: 500 clamp(2rem, 5vw, 3.6rem)/1.08 Georgia, serif; letter-spacing: -.035em; }
+  h2 { font-size: 1.14rem; }
+  header p, .controls p, .panel header p, .details { color: var(--muted); }
+  main > header p { margin-top: .75rem; }
+  .controls { display: grid; grid-template-columns: minmax(12rem, 1fr) 2fr; gap: 1.5rem; margin: 1.75rem 0 1.25rem; padding: 1.25rem; background: #eaf0e6; border-radius: 14px; }
+  .controls label { font-weight: 650; }
+  select { display: block; margin-top: .4rem; padding: .55rem; border: 1px solid #8e9c90; background: white; border-radius: 6px; color: inherit; font: inherit; width: 100%; }
+  .slider-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .8rem; }
+  input[type=range] { width: 100%; display: block; margin: .55rem 0; accent-color: var(--green); }
+  .controls p, .panel header p, .details { font-size: .875rem; }
+  .panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .panel { background: white; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .panel header { padding: 1rem; min-height: 6.25rem; border-bottom: 1px solid var(--line); }
+  .panel header p { margin-top: .15rem; }
+  .panel.balanced { border-color: var(--green); }
+  .balanced header { background: var(--green); color: white; }
+  .balanced header p { color: #e0eee6; }
+  ol { padding: 0 1rem 0 2.45rem; margin: 0; }
+  li { padding: .65rem 0 .65rem .15rem; }
+  li + li { border-top: 1px solid var(--line); }
+  li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+  li strong { display: block; }
+  .summary { margin: .6rem 1rem 1rem; padding-top: .55rem; border-top: 1px solid var(--line); font-size: .875rem; font-weight: 650; color: var(--green); }
+  @media (max-width: 780px) { .panels { grid-template-columns: 1fr; } .panel header { min-height: 0; } }
+  @media (max-width: 540px) { .controls { grid-template-columns: 1fr; gap: 1rem; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Philadelphia Restaurant Recommender</h1>
+    <p>Compare three ways to choose a top five. This prototype uses fictional restaurants, distances, ratings, and like probabilities.</p>
+  </header>
+  <section class="controls" aria-label="Recommendation controls">
+    <div>
+      <label for="profile">Demo profile</label>
+      <select id="profile"></select>
+    </div>
+    <div>
+      <div class="slider-label">
+        <label for="penalty">Distance penalty</label>
+        <output id="penalty-value" for="penalty"></output>
+      </div>
+      <input id="penalty" type="range" min="0" max="0.15" step="0.01" value="0.02" aria-describedby="penalty-help">
+      <p id="penalty-help">Subtracted from the predicted like probability for each kilometer. Distances are straight-line estimates in this demo.</p>
+    </div>
+  </section>
+  <section class="panels" aria-label="Top five recommendations">
+    <article class="panel balanced" id="balanced">
+      <header><h2>Balanced</h2><p>Highest like probability after the distance penalty</p></header>
+      <ol></ol><p class="summary" aria-live="polite"></p>
+    </article>
+    <article class="panel" id="nearest">
+      <header><h2>Nearest</h2><p>Shortest distance from the starting point</p></header>
+      <ol></ol><p class="summary"></p>
+    </article>
+    <article class="panel" id="rated">
+      <header><h2>Highest-rated</h2><p>Highest historical average rating</p></header>
+      <ol></ol><p class="summary"></p>
+    </article>
+  </section>
+</main>
+<script>
+  // Synthetic candidates with profile-specific like probabilities.
+  const profiles = ["Center City diner", "Center City brunch fan"];
+  const candidates = [
+    { id: "01", name: "Juniper Table", cuisine: "New American", km: 2.9, stars: 4.3, probabilities: [.94, .72] },
+    { id: "02", name: "Spruce Noodle House", cuisine: "Vietnamese", km: 1.4, stars: 4.2, probabilities: [.90, .70] },
+    { id: "03", name: "Market Street Oven", cuisine: "Pizza", km: .5, stars: 4.1, probabilities: [.81, .74] },
+    { id: "04", name: "Cedar & Sesame", cuisine: "Middle Eastern", km: 2.1, stars: 4.7, probabilities: [.88, .77] },
+    { id: "05", name: "Morning Finch", cuisine: "Brunch", km: .3, stars: 4.4, probabilities: [.73, .94] },
+    { id: "06", name: "Walnut Pantry", cuisine: "Vegetarian", km: .8, stars: 4.6, probabilities: [.79, .86] },
+    { id: "07", name: "Riverside Dumpling Bar", cuisine: "Chinese", km: 3.3, stars: 4.8, probabilities: [.91, .73] },
+    { id: "08", name: "Linden Coffee Kitchen", cuisine: "Cafe", km: 1.7, stars: 4.5, probabilities: [.76, .92] },
+    { id: "09", name: "South Street Taqueria", cuisine: "Mexican", km: 1.1, stars: 4.0, probabilities: [.83, .79] }
+  ];
+
+  const profile = document.querySelector("#profile");
+  const penalty = document.querySelector("#penalty");
+  const penaltyValue = document.querySelector("#penalty-value");
+  profiles.forEach((label, index) => profile.add(new Option(label, index)));
+
+  const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
+  const formatPercent = value => percent.format(value);
+  const average = (rows, field) => rows.reduce((sum, row) => sum + row[field], 0) / rows.length;
+  const policies = {
+    balanced: row => row.probability - Number(penalty.value) * row.km,
+    nearest: row => -row.km,
+    rated: row => row.stars
+  };
+
+  function renderList(panel, rows, score) {
+    const top = [...rows].sort((a, b) =>
+      score(b) - score(a) || b.probability - a.probability || a.km - b.km || a.id.localeCompare(b.id)
+    ).slice(0, 5);
+
+    const items = top.map(row => {
+      const item = document.createElement("li");
+      const name = document.createElement("strong");
+      const details = document.createElement("span");
+      name.textContent = row.name;
+      details.className = "details";
+      details.textContent = [
+        row.cuisine, row.km.toFixed(1) + " km", row.stars.toFixed(1) + " / 5 stars",
+        formatPercent(row.probability) + " predicted like"
+      ].join(" · ");
+      item.append(name, details);
+      return item;
+    });
+
+    panel.querySelector("ol").replaceChildren(...items);
+    panel.querySelector(".summary").textContent =
+      "Top-five averages · " + average(top, "km").toFixed(2) + " km · " +
+      formatPercent(average(top, "probability")) + " predicted like";
+  }
+
+  function render() {
+    penaltyValue.value = Math.round(Number(penalty.value) * 100) + " percentage points / km";
+    const rows = candidates.map(candidate => ({
+      ...candidate, probability: candidate.probabilities[Number(profile.value)]
+    }));
+    Object.entries(policies).forEach(([id, score]) => renderList(document.getElementById(id), rows, score));
+  }
+
+  penalty.addEventListener("input", render);
+  profile.addEventListener("change", render);
+  render();
+</script>
+</body>
+</html>
