@@ -1,0 +1,22 @@
+{
+  "as_of": "2021-01-01 00:00:00",
+  "origin": {
+    "latitude": 39.9526,
+    "longitude": -75.1652,
+    "label": "Philadelphia City Hall"
+  },
+  "profiles": [
+    {
+      "label": "selective_diner",
+      "user_id": "DmfT2HBhi7iJS2zjuP7LHw"
+    },
+    {
+      "label": "enthusiastic_frequent_diner",
+      "user_id": "s-xVBnGjW1U4iqbTJRSu7Q"
+    },
+    {
+      "label": "balanced_regular_diner",
+      "user_id": "ENZbh_u6v1vT_zTUW3vZGw"
+    }
+  ]
+}

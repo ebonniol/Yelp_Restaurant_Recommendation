@@ -1,0 +1,209 @@
+{
+  "local_only": true,
+  "redistribution_review_required": true,
+  "model": "history_xgboost",
+  "feature_count": 54,
+  "as_of": "2021-01-01 00:00:00",
+  "origin": {
+    "latitude": 39.9526,
+    "longitude": -75.1652,
+    "label": "Philadelphia City Hall"
+  },
+  "pool_file": "candidate_pools.csv.gz",
+  "pool_sha256": "1d12072b09b7c4808d8e8c6796c044a52c294fe728cae0a36e48d50660a1ffb3",
+  "rows": 16932,
+  "profiles": [
+    {
+      "label": "selective_diner",
+      "user_id": "DmfT2HBhi7iJS2zjuP7LHw",
+      "prior_reviews": 18,
+      "prior_mean_stars": 2.7777777777777777,
+      "prior_like_ratio": 0.4444444444444444,
+      "candidate_count": 5698,
+      "probability_min": 0.09074380993843079,
+      "probability_max": 0.8687439560890198,
+      "default_top5": [
+        {
+          "business_id": "kT8IlV47kz1rz2lTuNyO1w",
+          "name": "Christie's Deli",
+          "like_probability": 0.8687439560890198,
+          "distance_km": 1.2181776190677682,
+          "historical_stars": 4.819148226339541,
+          "utility": 0.8443804037076644
+        },
+        {
+          "business_id": "ytynqOUb3hjKeJfRj5Tshw",
+          "name": "Reading Terminal Market",
+          "like_probability": 0.7866208553314209,
+          "distance_km": 0.5471303347175188,
+          "historical_stars": 4.593788325508939,
+          "utility": 0.7756782486370706
+        },
+        {
+          "business_id": "eqNutOMnPqKa9QDAY6KfEw",
+          "name": "J'aime French Bakery",
+          "like_probability": 0.7877531051635742,
+          "distance_km": 0.6265598859260227,
+          "historical_stars": 4.610673989343354,
+          "utility": 0.7752219074450538
+        },
+        {
+          "business_id": "rQW9iupvhk6ScPn2VPNLVQ",
+          "name": "Octopus Falafel Truck",
+          "like_probability": 0.7874449491500854,
+          "distance_km": 0.690828482492755,
+          "historical_stars": 4.646434268067195,
+          "utility": 0.7736283795002303
+        },
+        {
+          "business_id": "RVLF2RaStLkJiQCqBHknDw",
+          "name": "Mom Mom's Kitchen and Polish Food Cart",
+          "like_probability": 0.7918557524681091,
+          "distance_km": 0.9768433700125222,
+          "historical_stars": 4.641488268562893,
+          "utility": 0.7723188850678587
+        }
+      ],
+      "default_policy": {
+        "status": "optimal_sort",
+        "requested": 5,
+        "returned": 5,
+        "shortlist": false,
+        "gap": 0.0,
+        "seconds": 0.009778099993127398,
+        "category_families": 2,
+        "mean_probability": 0.8044837236404419,
+        "mean_distance_km": 0.8119079384433174,
+        "mean_balanced_utility": 0.7882455648715756
+      }
+    },
+    {
+      "label": "enthusiastic_frequent_diner",
+      "user_id": "s-xVBnGjW1U4iqbTJRSu7Q",
+      "prior_reviews": 163,
+      "prior_mean_stars": 4.208588957055214,
+      "prior_like_ratio": 0.852760736196319,
+      "candidate_count": 5551,
+      "probability_min": 0.2387339323759079,
+      "probability_max": 0.9826138615608215,
+      "default_top5": [
+        {
+          "business_id": "elWsPNrZ62gt8-AZ8V8TNg",
+          "name": "Huda",
+          "like_probability": 0.9817185401916504,
+          "distance_km": 0.4512584948757047,
+          "historical_stars": 4.493114252084104,
+          "utility": 0.9726933702941363
+        },
+        {
+          "business_id": "vhDWGF-8BfsxvS7Zo5Wv2w",
+          "name": "Abe Fisher",
+          "like_probability": 0.9789972901344299,
+          "distance_km": 0.33356013057168826,
+          "historical_stars": 4.478706262928691,
+          "utility": 0.9723260875229962
+        },
+        {
+          "business_id": "Og32VlJ-InIa6y_O9cgR8Q",
+          "name": "Tuscany Cafe",
+          "like_probability": 0.9811968207359314,
+          "distance_km": 0.4641181579976436,
+          "historical_stars": 4.42463136417309,
+          "utility": 0.9719144575759785
+        },
+        {
+          "business_id": "oXw9R3-fdgAzv0K6d35lkA",
+          "name": "QU JAPAN BISTRO & BAR",
+          "like_probability": 0.9767394065856934,
+          "distance_km": 0.2727400888341282,
+          "historical_stars": 4.506976632863326,
+          "utility": 0.9712846048090108
+        },
+        {
+          "business_id": "mlrzM-jUkKot28XJhScuuA",
+          "name": "Goldie",
+          "like_probability": 0.9761542677879333,
+          "distance_km": 0.29950401325263626,
+          "historical_stars": 4.53038607156561,
+          "utility": 0.9701641875228806
+        }
+      ],
+      "default_policy": {
+        "status": "optimal_sort",
+        "requested": 5,
+        "returned": 5,
+        "shortlist": false,
+        "gap": 0.0,
+        "seconds": 0.008765199992922135,
+        "category_families": 3,
+        "mean_probability": 0.9789612650871277,
+        "mean_distance_km": 0.36423617710636025,
+        "mean_balanced_utility": 0.9716765415450004
+      }
+    },
+    {
+      "label": "balanced_regular_diner",
+      "user_id": "ENZbh_u6v1vT_zTUW3vZGw",
+      "prior_reviews": 31,
+      "prior_mean_stars": 3.806451612903226,
+      "prior_like_ratio": 0.6774193548387096,
+      "candidate_count": 5683,
+      "probability_min": 0.1254013031721115,
+      "probability_max": 0.9550046324729919,
+      "default_top5": [
+        {
+          "business_id": "ytynqOUb3hjKeJfRj5Tshw",
+          "name": "Reading Terminal Market",
+          "like_probability": 0.9429858922958374,
+          "distance_km": 0.5471303347175188,
+          "historical_stars": 4.593788325508939,
+          "utility": 0.9320432856014871
+        },
+        {
+          "business_id": "kT8IlV47kz1rz2lTuNyO1w",
+          "name": "Christie's Deli",
+          "like_probability": 0.9550046324729919,
+          "distance_km": 1.2181776190677682,
+          "historical_stars": 4.819148226339541,
+          "utility": 0.9306410800916366
+        },
+        {
+          "business_id": "eqNutOMnPqKa9QDAY6KfEw",
+          "name": "J'aime French Bakery",
+          "like_probability": 0.939093828201294,
+          "distance_km": 0.6265598859260227,
+          "historical_stars": 4.610673989343354,
+          "utility": 0.9265626304827735
+        },
+        {
+          "business_id": "rQW9iupvhk6ScPn2VPNLVQ",
+          "name": "Octopus Falafel Truck",
+          "like_probability": 0.9375476241111755,
+          "distance_km": 0.690828482492755,
+          "historical_stars": 4.646434268067195,
+          "utility": 0.9237310544613204
+        },
+        {
+          "business_id": "RVLF2RaStLkJiQCqBHknDw",
+          "name": "Mom Mom's Kitchen and Polish Food Cart",
+          "like_probability": 0.9392902851104736,
+          "distance_km": 0.9768433700125222,
+          "historical_stars": 4.641488268562893,
+          "utility": 0.9197534177102232
+        }
+      ],
+      "default_policy": {
+        "status": "optimal_sort",
+        "requested": 5,
+        "returned": 5,
+        "shortlist": false,
+        "gap": 0.0,
+        "seconds": 0.009413799998583272,
+        "category_families": 2,
+        "mean_probability": 0.9427844524383545,
+        "mean_distance_km": 0.8119079384433174,
+        "mean_balanced_utility": 0.9265462936694882
+      }
+    }
+  ]
+}
