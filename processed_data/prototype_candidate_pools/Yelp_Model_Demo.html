@@ -874,6 +874,40 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     byProfile.get(row.profile_label).push(row);
   }
   const tags = row => row.categories.split(",").map(tag => tag.trim()).filter(Boolean);
+  // Yelp businesses may carry several unrelated tags. Only offer dining specialties.
+  const restaurantSpecialtyKeys = new Set([
+    "Acai Bowls", "Afghan", "African", "American", "American (New)",
+    "American (Traditional)", "Arabic", "Argentine", "Armenian", "Asian Fusion",
+    "Australian", "Austrian", "Bagels", "Bakeries", "Bangladeshi", "Barbeque",
+    "Basque", "Belgian", "Bistros", "Brasseries", "Brazilian",
+    "Breakfast & Brunch", "British", "Bubble Tea", "Buffets", "Burgers", "Burmese",
+    "Cafes", "Cafeteria", "Cajun/Creole", "Cambodian", "Cantonese", "Caribbean",
+    "Cheesesteaks", "Chicken Shop", "Chicken Wings", "Chinese", "Coffee & Tea",
+    "Colombian", "Comfort Food", "Conveyor Belt Sushi", "Creperies", "Cuban",
+    "Delis", "Desserts", "Dim Sum", "Diners", "Dominican", "Donuts", "East Asian",
+    "Egyptian", "Empanadas", "Ethiopian", "Falafel", "Fast Food", "Filipino",
+    "Fish & Chips", "Fondue", "Food Stands", "Food Trucks", "French", "Fuzhou",
+    "Gastropubs", "Gelato", "Georgian", "German", "Gluten-Free", "Greek",
+    "Hainan", "Haitian", "Halal", "Hawaiian", "Himalayan/Nepalese", "Honduran",
+    "Hong Kong Style Cafe", "Hot Dogs", "Hot Pot", "Hungarian", "Iberian",
+    "Ice Cream & Frozen Yogurt", "Indian", "Indonesian", "Irish", "Irish Pub",
+    "Israeli", "Italian", "Izakaya", "Japanese", "Japanese Curry",
+    "Juice Bars & Smoothies", "Kebab", "Korean", "Kosher", "Laotian",
+    "Latin American", "Lebanese", "Live/Raw Food", "Malaysian", "Mediterranean",
+    "Mexican", "Middle Eastern", "Modern European", "Mongolian", "Moroccan",
+    "New Mexican Cuisine", "Noodles", "Pakistani", "Pan Asian",
+    "Patisserie/Cake Shop", "Persian/Iranian", "Peruvian", "Pizza", "Poke",
+    "Polish", "Pop-Up Restaurants", "Portuguese", "Poutineries", "Pretzels",
+    "Pubs", "Puerto Rican", "Ramen", "Russian", "Salad", "Salvadoran",
+    "Sandwiches", "Sardinian", "Scandinavian", "Seafood", "Senegalese",
+    "Shanghainese", "Shaved Ice", "Sicilian", "Singaporean", "Smokehouse",
+    "Soul Food", "Soup", "South African", "Southern", "Spanish", "Steakhouses",
+    "Supper Clubs", "Sushi Bars", "Szechuan", "Tacos", "Taiwanese",
+    "Tapas Bars", "Tapas/Small Plates", "Tea Rooms", "Teppanyaki", "Tex-Mex",
+    "Thai", "Themed Cafes", "Trinidadian", "Turkish", "Ukrainian", "Uzbek",
+    "Vegan", "Vegetarian", "Venezuelan", "Vietnamese", "Waffles", "Wraps"
+  ].map(tag => tag.toLowerCase()));
+  const restaurantSpecialties = row => tags(row).filter(tag => restaurantSpecialtyKeys.has(tag.toLowerCase()));
   const compareText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
   for (const label of byProfile.keys()) {
     const name = label.replaceAll("_", " ");
@@ -888,11 +922,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     const previous = category.value;
     const tagsByCase = new Map();
     for (const row of byProfile.get(profile.value)) {
-      for (const tag of tags(row)) tagsByCase.set(tag.toLowerCase(), tag);
+      for (const tag of restaurantSpecialties(row)) tagsByCase.set(tag.toLowerCase(), tag);
     }
-    const categories = [...tagsByCase].filter(([key]) => key !== "restaurants").sort((a, b) => a[1].localeCompare(b[1]));
+    const categories = [...tagsByCase].sort((a, b) => a[1].localeCompare(b[1]));
     category.replaceChildren(new Option("All specialties", ""), ...categories.map(([key, tag]) => new Option(tag, key)));
-    category.value = tagsByCase.has(previous) && previous !== "restaurants" ? previous : "";
+    category.value = tagsByCase.has(previous) ? previous : "";
   }
 
   const mapElement = $("demo-map");
@@ -988,7 +1022,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
   const asPercent = score => (100 * score).toFixed(1) + "%";
   const asKilometers = distance => distance.toFixed(2) + " km";
-  const displaySpecialties = row => tags(row).filter(tag => !/^(restaurants|food)$/i.test(tag)).slice(0, 2).join(" · ");
+  const displaySpecialties = row => restaurantSpecialties(row).slice(0, 2).join(" · ");
 
   function renderProfile() {
     const stats = active.profiles?.[profile.value] ?? {};
